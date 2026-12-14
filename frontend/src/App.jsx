@@ -1,8 +1,10 @@
 import Finance from "./finance/Finance";
 import { useEffect, useMemo, useState } from "react";
 import Products from "./Online_Store/Products";
+import Reviews from "./comms/Reviews.jsx";
 import {
   Activity,
+  MessageSquare,
   BriefcaseBusiness,
   Building2,
   Package,
@@ -79,7 +81,11 @@ function App() {
   const [modalOpen, setModalOpen] = useState(false);
   const [editing, setEditing] = useState(null);
   const [mobileNav, setMobileNav] = useState(false);
-  const [view, setView] = useState("employees");
+  const [view, setView] = useState(() =>
+  new URLSearchParams(window.location.search).get("review") === "1"
+    ? "reviews"
+    : "employees"
+);
 
 
   async function loadEmployees() {
@@ -250,7 +256,22 @@ function App() {
   }}
 >
   <Package size={18} /> Products
-</a>    <a
+</a>
+
+<a
+  className={`nav-item ${view === "reviews" ? "active" : ""}`}
+  href="#reviews"
+  onClick={(e) => {
+    e.preventDefault();
+    window.history.replaceState({}, "", window.location.pathname);
+    setView("reviews");
+    setMobileNav(false);
+  }}
+>
+  <MessageSquare size={18} /> Reviews
+</a>
+
+<a
   className={`nav-item ${view === "finance" ? "active" : ""}`}
   href="#finance"
   onClick={(event) => {
@@ -327,6 +348,8 @@ function App() {
   <Products />
 ) : view === "customers" ? (
   <Customers />
+) : view === "reviews" ? (
+  <Reviews />
 ) : (
   <div className="page">
           <div className="page-heading">
