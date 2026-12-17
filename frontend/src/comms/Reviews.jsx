@@ -8,6 +8,7 @@ export default function Reviews() {
 
   const [reviews, setReviews] = useState([]);
   const [products, setProducts] = useState([]);
+  const [publicReviews, setPublicReviews] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
@@ -26,6 +27,16 @@ export default function Reviews() {
 
     if (error) throw error;
     setProducts(data || []);
+  }
+
+  async function loadPublicReviews() {
+    const { data } = await supabase
+      .from("cc_reviews")
+      .select("*")
+      .eq("business_id", BUSINESS_ID)
+      .eq("hidden", false)
+      .order("created_at", { ascending: false });
+    setPublicReviews(data || []);
   }
 
   async function loadReviews() {
@@ -55,6 +66,7 @@ export default function Reviews() {
     }
 
     if (isCustomerView) {
+      loadPublicReviews();
       loadProducts()
         .catch((err) => setError(err.message))
         .finally(() => setLoading(false));
@@ -68,10 +80,18 @@ export default function Reviews() {
     setError("");
     setMessage("");
 
+    const { data: customers } = await supabase.rpc("list_customers", {
+      p_business_id: BUSINESS_ID,
+    });
+    if (!customers?.some((c) => c.email === form.customer_email.trim().toLowerCase())) {
+      setError("Only existing customers can review.");
+      return;
+    }
+
     const { error } = await supabase.from("cc_reviews").insert({
       business_id: BUSINESS_ID,
       product: form.product,
-      customer_email: form.customer_email.trim(),
+      customer_email: form.customer_email.trim().toLowerCase(),
       rating: Number(form.rating),
       comment: form.comment.trim(),
     });
@@ -82,6 +102,7 @@ export default function Reviews() {
     }
 
     setMessage("Your review has been submitted!");
+    loadPublicReviews();
     setForm({
       product: "",
       customer_email: "",
@@ -133,6 +154,14 @@ export default function Reviews() {
 
         {error && <p style={{ color: "red" }}>{error}</p>}
         {message && <p style={{ color: "green" }}>{message}</p>}
+
+        {publicReviews.map((r) => (
+          <div key={r.id} style={{ borderBottom: "1px solid #eee", padding: "10px 0" }}>
+            <strong>{r.product}</strong> · {"★".repeat(r.rating)}
+            <p>{r.comment}</p>
+            {r.reply && <p><em>Business reply: {r.reply}</em></p>}
+          </div>
+        ))}
 
         <form onSubmit={submitReview}>
           <label>Product</label>

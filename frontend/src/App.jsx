@@ -332,7 +332,7 @@ function App() {
               <Menu size={20} />
             </button>
             <div className="breadcrumb">
-              Workspace <span>/</span> <strong>{view === "customers" ? "Customer management" : "Employee management"}</strong>
+              Workspace <span>/</span> <strong>{{ customers: "Customer management", products: "Products", reviews: "Reviews", finance: "Financial dashboard", expenses: "Expense tracking" }[view] || "Employee management"}</strong>
             </div>
           </div>
           <div className="topbar-right">

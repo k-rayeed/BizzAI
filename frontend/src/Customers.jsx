@@ -10,6 +10,7 @@ export default function Customers() {
   const [pageError, setPageError] = useState(configError);
   const [notice, setNotice] = useState("");
   const [search, setSearch] = useState("");
+  const [filter, setFilter] = useState("all");
   const [modalOpen, setModalOpen] = useState(false);
   const [form, setForm] = useState(emptyCustomer);
   const [formError, setFormError] = useState("");
@@ -44,10 +45,15 @@ export default function Customers() {
 
   const filtered = useMemo(() => {
     const q = search.toLowerCase();
-    return customers.filter((c) =>
+    const matchesFilter = (c) =>
+      filter === "all" ||
+      (filter === "email" && c.email) ||
+      (filter === "noemail" && !c.email) ||
+      (filter === "notes" && c.notes);
+    return customers.filter((c) => matchesFilter(c) &&
       [c.name, c.email, c.phone].some((v) => (v || "").toLowerCase().includes(q)),
     );
-  }, [customers, search]);
+  }, [customers, search, filter]);
 
   function openCreate() {
     setForm(emptyCustomer);
@@ -123,6 +129,12 @@ export default function Customers() {
               placeholder="Search name, email, or phone..."
             />
           </div>
+          <select className="filter-select" value={filter} onChange={(e) => setFilter(e.target.value)}>
+            <option value="all">All customers</option>
+            <option value="email">Has email</option>
+            <option value="noemail">No email</option>
+            <option value="notes">Has notes</option>
+          </select>
         </div>
         <div className="table-scroll">
           <table className="employee-table">
