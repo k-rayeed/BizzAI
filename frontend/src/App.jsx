@@ -2,6 +2,7 @@ import Finance from "./finance/Finance";
 import { useEffect, useMemo, useState } from "react";
 import Products from "./Online_Store/Products";
 import Reviews from "./comms/Reviews.jsx";
+import Notifications from "./comms/Notifications.jsx";
 import {
   Activity,
   MessageSquare,
@@ -272,6 +273,18 @@ function App() {
 </a>
 
 <a
+  className={`nav-item ${view === "notifications" ? "active" : ""}`}
+  href="#notifications"
+  onClick={(e) => {
+    e.preventDefault();
+    setView("notifications");
+    setMobileNav(false);
+  }}
+>
+  <Activity size={18} /> Notifications
+</a>
+
+<a
   className={`nav-item ${view === "finance" ? "active" : ""}`}
   href="#finance"
   onClick={(event) => {
@@ -350,6 +363,8 @@ function App() {
   <Customers />
 ) : view === "reviews" ? (
   <Reviews />
+) : view === "notifications" ? (
+  <Notifications />
 ) : (
   <div className="page">
           <div className="page-heading">
