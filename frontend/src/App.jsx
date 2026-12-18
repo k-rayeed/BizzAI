@@ -6,6 +6,8 @@ import Notifications from "./comms/Notifications.jsx";
 import Storefront from "./Online_Store/Storefront";
 import Orders from "./Online_Store/Orders";
 import Tracking from "./Online_Store/Tracking";
+import TaskBoard from "./workspace/TaskBoard";
+import Documents from "./workspace/Documents";
 import {
   Activity,
   MessageSquare,
@@ -15,6 +17,8 @@ import {
   Store,
   PackageSearch,
   ClipboardList,
+  SquareKanban,
+  FolderOpen,
   ChevronDown,
   CircleHelp,
   LayoutDashboard,
@@ -327,6 +331,30 @@ function App() {
 </a>
 
 <a
+  className={`nav-item ${view === "tasks" ? "active" : ""}`}
+  href="#tasks"
+  onClick={(e) => {
+    e.preventDefault();
+    setView("tasks");
+    setMobileNav(false);
+  }}
+>
+  <SquareKanban size={18} /> Task board
+</a>
+
+<a
+  className={`nav-item ${view === "documents" ? "active" : ""}`}
+  href="#documents"
+  onClick={(e) => {
+    e.preventDefault();
+    setView("documents");
+    setMobileNav(false);
+  }}
+>
+  <FolderOpen size={18} /> Documents &amp; notes
+</a>
+
+<a
   className={`nav-item ${view === "finance" ? "active" : ""}`}
   href="#finance"
   onClick={(event) => {
@@ -387,7 +415,7 @@ function App() {
               <Menu size={20} />
             </button>
             <div className="breadcrumb">
-              Workspace <span>/</span> <strong>{{ customers: "Customer management", products: "Products", reviews: "Reviews", finance: "Financial dashboard", expenses: "Expense tracking" }[view] || "Employee management"}</strong>
+              Workspace <span>/</span> <strong>{{ customers: "Customer management", products: "Products", reviews: "Reviews", finance: "Financial dashboard", expenses: "Expense tracking", tasks: "Task board", documents: "Documents & notes" }[view] || "Employee management"}</strong>
             </div>
           </div>
           <div className="topbar-right">
@@ -413,6 +441,10 @@ function App() {
   <Reviews />
 ) : view === "notifications" ? (
   <Notifications />
+) : view === "tasks" ? (
+  <TaskBoard />
+) : view === "documents" ? (
+  <Documents />
 ) : (
   <div className="page">
           <div className="page-heading">
