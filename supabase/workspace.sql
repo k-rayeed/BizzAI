@@ -1,8 +1,13 @@
+
 -- =====================================================================
 -- BizzAI — Team Workspace: Task Board & Reminders, Documents & Notes
 -- Run once in Supabase → SQL Editor → paste everything → Run.
 -- Run it AFTER setup.sql (it needs businesses, employees,
 -- business_members and users). Safe to run again.
+--
+-- The tables are named ws_* so they never clash with tables of the
+-- same name (documents, tasks, notes...) that already exist in the
+-- project from the original schema. Those tables are not touched.
 --
 -- Same pattern as employees/customers: the tables are locked with row
 -- level security and the app only talks to the functions below.
@@ -15,7 +20,7 @@
 -- 1. Tables
 -- ---------------------------------------------------------------------
 
-create table if not exists public.tasks (
+create table if not exists public.ws_tasks (
   id               uuid primary key default gen_random_uuid(),
   business_id      uuid not null references public.businesses(id) on delete cascade,
   title            text not null check (length(trim(title)) between 1 and 200),
@@ -29,19 +34,19 @@ create table if not exists public.tasks (
   created_at       timestamptz not null default now(),
   updated_at       timestamptz not null default now()
 );
-create index if not exists tasks_business_idx on public.tasks (business_id, status);
+create index if not exists ws_tasks_business_idx on public.ws_tasks (business_id, status);
 
-create table if not exists public.task_comments (
+create table if not exists public.ws_task_comments (
   id          uuid primary key default gen_random_uuid(),
-  task_id     uuid not null references public.tasks(id) on delete cascade,
+  task_id     uuid not null references public.ws_tasks(id) on delete cascade,
   business_id uuid not null references public.businesses(id) on delete cascade,
   author_id   uuid references public.employees(id) on delete set null,
   body        text not null check (length(trim(body)) between 1 and 2000),
   created_at  timestamptz not null default now()
 );
-create index if not exists task_comments_task_idx on public.task_comments (task_id);
+create index if not exists ws_task_comments_task_idx on public.ws_task_comments (task_id);
 
-create table if not exists public.doc_folders (
+create table if not exists public.ws_doc_folders (
   id          uuid primary key default gen_random_uuid(),
   business_id uuid not null references public.businesses(id) on delete cascade,
   name        text not null check (length(trim(name)) between 1 and 80),
@@ -49,10 +54,10 @@ create table if not exists public.doc_folders (
   unique (business_id, name)
 );
 
-create table if not exists public.documents (
+create table if not exists public.ws_documents (
   id          uuid primary key default gen_random_uuid(),
   business_id uuid not null references public.businesses(id) on delete cascade,
-  folder_id   uuid references public.doc_folders(id) on delete set null,
+  folder_id   uuid references public.ws_doc_folders(id) on delete set null,
   name        text not null check (length(trim(name)) between 1 and 200),
   file_path   text not null unique,
   mime_type   text,
@@ -62,12 +67,12 @@ create table if not exists public.documents (
   created_at  timestamptz not null default now(),
   updated_at  timestamptz not null default now()
 );
-create index if not exists documents_business_idx on public.documents (business_id);
+create index if not exists ws_documents_business_idx on public.ws_documents (business_id);
 
-create table if not exists public.notes (
+create table if not exists public.ws_notes (
   id          uuid primary key default gen_random_uuid(),
   business_id uuid not null references public.businesses(id) on delete cascade,
-  folder_id   uuid references public.doc_folders(id) on delete set null,
+  folder_id   uuid references public.ws_doc_folders(id) on delete set null,
   title       text not null check (length(trim(title)) between 1 and 200),
   body        text not null default '',
   owner_id    uuid references public.employees(id) on delete set null,
@@ -75,13 +80,13 @@ create table if not exists public.notes (
   created_at  timestamptz not null default now(),
   updated_at  timestamptz not null default now()
 );
-create index if not exists notes_business_idx on public.notes (business_id);
+create index if not exists ws_notes_business_idx on public.ws_notes (business_id);
 
-alter table public.tasks         enable row level security;
-alter table public.task_comments enable row level security;
-alter table public.doc_folders   enable row level security;
-alter table public.documents     enable row level security;
-alter table public.notes         enable row level security;
+alter table public.ws_tasks         enable row level security;
+alter table public.ws_task_comments enable row level security;
+alter table public.ws_doc_folders   enable row level security;
+alter table public.ws_documents     enable row level security;
+alter table public.ws_notes         enable row level security;
 
 
 -- ---------------------------------------------------------------------
@@ -182,10 +187,10 @@ as $$
                  'body', c.body,
                  'createdAt', c.created_at
                ) order by c.created_at)
-        from task_comments c
+        from ws_task_comments c
         where c.task_id = t.id
       ), '[]'::json) as comments
-    from tasks t
+    from ws_tasks t
     where t.business_id = p_business_id
   ) x;
 $$;
@@ -221,11 +226,11 @@ begin
   end if;
 
   if v_id is null then
-    insert into tasks (business_id, title, description, status, assignee_id, due_at, created_by)
+    insert into ws_tasks (business_id, title, description, status, assignee_id, due_at, created_by)
     values (p_business_id, v_title, v_desc, v_status, v_assignee, v_due, v_creator)
     returning id into v_id;
   else
-    update tasks
+    update ws_tasks
     set title = v_title,
         description = v_desc,
         status = v_status,
@@ -256,7 +261,7 @@ begin
   if lower(p_status) not in ('todo', 'doing', 'done') then
     raise exception 'Unknown task status: %', p_status;
   end if;
-  update tasks
+  update ws_tasks
   set status = lower(p_status), updated_at = now()
   where id = p_task_id and business_id = p_business_id;
   if not found then
@@ -272,7 +277,7 @@ security definer
 set search_path = public
 as $$
 begin
-  delete from tasks where id = p_task_id and business_id = p_business_id;
+  delete from ws_tasks where id = p_task_id and business_id = p_business_id;
   if not found then
     raise exception 'Task not found.';
   end if;
@@ -296,10 +301,10 @@ begin
   if nullif(trim(p_body), '') is null then
     raise exception 'Comment cannot be empty.';
   end if;
-  if not exists (select 1 from tasks where id = p_task_id and business_id = p_business_id) then
+  if not exists (select 1 from ws_tasks where id = p_task_id and business_id = p_business_id) then
     raise exception 'Task not found.';
   end if;
-  insert into task_comments (task_id, business_id, author_id, body)
+  insert into ws_task_comments (task_id, business_id, author_id, body)
   values (
     p_task_id,
     p_business_id,
@@ -337,7 +342,7 @@ begin
   end if;
   for t in
     select id, title, assignee_id, due_at
-    from tasks
+    from ws_tasks
     where business_id = p_business_id
       and status <> 'done'
       and assignee_id is not null
@@ -361,7 +366,7 @@ begin
     exception when undefined_table or undefined_column then
       raise exception 'Reminders need the cc_notifications table from the Notifications feature.';
     end;
-    update tasks set reminder_sent_at = now() where id = t.id;
+    update ws_tasks set reminder_sent_at = now() where id = t.id;
     v_count := v_count + 1;
   end loop;
   return v_count;
@@ -384,7 +389,7 @@ as $$
   select json_build_object(
     'folders', coalesce((
       select json_agg(json_build_object('id', f.id, 'name', f.name) order by lower(f.name))
-      from doc_folders f where f.business_id = p_business_id
+      from ws_doc_folders f where f.business_id = p_business_id
     ), '[]'::json),
     'documents', coalesce((
       select json_agg(json_build_object(
@@ -399,7 +404,7 @@ as $$
                'createdAt', d.created_at,
                'updatedAt', d.updated_at
              ) order by d.created_at desc)
-      from documents d where d.business_id = p_business_id
+      from ws_documents d where d.business_id = p_business_id
     ), '[]'::json),
     'notes', coalesce((
       select json_agg(json_build_object(
@@ -412,7 +417,7 @@ as $$
                'createdAt', n.created_at,
                'updatedAt', n.updated_at
              ) order by n.updated_at desc)
-      from notes n where n.business_id = p_business_id
+      from ws_notes n where n.business_id = p_business_id
     ), '[]'::json)
   );
 $$;
@@ -430,7 +435,7 @@ begin
   if nullif(trim(p_name), '') is null then
     raise exception 'Folder name is required.';
   end if;
-  insert into doc_folders (business_id, name)
+  insert into ws_doc_folders (business_id, name)
   values (p_business_id, trim(p_name))
   returning id into v_id;
   return v_id;
@@ -447,7 +452,7 @@ security definer
 set search_path = public
 as $$
 begin
-  delete from doc_folders where id = p_folder_id and business_id = p_business_id;
+  delete from ws_doc_folders where id = p_folder_id and business_id = p_business_id;
   if not found then
     raise exception 'Folder not found.';
   end if;
@@ -475,7 +480,7 @@ begin
     raise exception 'File name is required.';
   end if;
   if v_folder is not null and not exists (
-    select 1 from doc_folders where id = v_folder and business_id = p_business_id
+    select 1 from ws_doc_folders where id = v_folder and business_id = p_business_id
   ) then
     raise exception 'Folder not found.';
   end if;
@@ -487,7 +492,7 @@ begin
     if not public.ws_is_employee(p_business_id, v_owner) then
       v_owner := null;  -- uploaded by the business owner
     end if;
-    insert into documents (business_id, folder_id, name, file_path, mime_type, size_bytes, owner_id, shared_with)
+    insert into ws_documents (business_id, folder_id, name, file_path, mime_type, size_bytes, owner_id, shared_with)
     values (
       p_business_id, v_folder, v_name, v_path,
       nullif(p_doc->>'mimeType', ''),
@@ -497,7 +502,7 @@ begin
     )
     returning id into v_id;
   else
-    update documents
+    update ws_documents
     set name = v_name,
         folder_id = v_folder,
         shared_with = case when owner_id is null then v_shared else array_remove(v_shared, owner_id) end,
@@ -521,7 +526,7 @@ as $$
 declare
   v_path text;
 begin
-  delete from documents
+  delete from ws_documents
   where id = p_document_id and business_id = p_business_id
   returning file_path into v_path;
   if v_path is null then
@@ -553,7 +558,7 @@ begin
     raise exception 'Note is too long (50,000 characters max).';
   end if;
   if v_folder is not null and not exists (
-    select 1 from doc_folders where id = v_folder and business_id = p_business_id
+    select 1 from ws_doc_folders where id = v_folder and business_id = p_business_id
   ) then
     raise exception 'Folder not found.';
   end if;
@@ -562,11 +567,11 @@ begin
     if not public.ws_is_employee(p_business_id, v_owner) then
       v_owner := null;
     end if;
-    insert into notes (business_id, folder_id, title, body, owner_id, shared_with)
+    insert into ws_notes (business_id, folder_id, title, body, owner_id, shared_with)
     values (p_business_id, v_folder, v_title, v_body, v_owner, array_remove(v_shared, v_owner))
     returning id into v_id;
   else
-    update notes
+    update ws_notes
     set title = v_title,
         body = v_body,
         folder_id = v_folder,
@@ -588,7 +593,7 @@ security definer
 set search_path = public
 as $$
 begin
-  delete from notes where id = p_note_id and business_id = p_business_id;
+  delete from ws_notes where id = p_note_id and business_id = p_business_id;
   if not found then
     raise exception 'Note not found.';
   end if;
