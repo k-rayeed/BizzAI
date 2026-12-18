@@ -3,12 +3,16 @@ import { useEffect, useMemo, useState } from "react";
 import Products from "./Online_Store/Products";
 import Reviews from "./comms/Reviews.jsx";
 import Notifications from "./comms/Notifications.jsx";
+import Storefront from "./Online_Store/Storefront";
+import Orders from "./Online_Store/Orders";
 import {
   Activity,
   MessageSquare,
   BriefcaseBusiness,
   Building2,
   Package,
+  Store,
+  ClipboardList,
   ChevronDown,
   CircleHelp,
   LayoutDashboard,
@@ -260,6 +264,30 @@ function App() {
 </a>
 
 <a
+  className={`nav-item ${view === "storefront" ? "active" : ""}`}
+  href="#storefront"
+  onClick={(e) => {
+    e.preventDefault();
+    setView("storefront");
+    setMobileNav(false);
+  }}
+>
+  <Store size={18} /> Online Store
+</a>
+
+<a
+  className={`nav-item ${view === "orders" ? "active" : ""}`}
+  href="#orders"
+  onClick={(e) => {
+    e.preventDefault();
+    setView("orders");
+    setMobileNav(false);
+  }}
+>
+  <ClipboardList size={18} /> Orders
+</a>
+
+<a
   className={`nav-item ${view === "reviews" ? "active" : ""}`}
   href="#reviews"
   onClick={(e) => {
@@ -359,6 +387,10 @@ function App() {
   <Finance mode={view} />
 ) : view === "products" ? (
   <Products />
+) : view === "storefront" ? (
+  <Storefront />
+) : view === "orders" ? (
+  <Orders />
 ) : view === "customers" ? (
   <Customers />
 ) : view === "reviews" ? (
