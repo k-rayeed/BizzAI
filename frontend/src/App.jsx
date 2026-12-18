@@ -1,24 +1,23 @@
 import Finance from "./finance/Finance";
+import Invoices from "./Invoices.jsx";
 import { useEffect, useMemo, useState } from "react";
 import Products from "./Online_Store/Products";
 import Reviews from "./comms/Reviews.jsx";
 import Notifications from "./comms/Notifications.jsx";
-import Storefront from "./Online_Store/Storefront";
-import Orders from "./Online_Store/Orders";
-import Tracking from "./Online_Store/Tracking";
+import Attendance from "./Attendance";
+import LeaveManagement from "./LeaveManagement";
+import Payroll from "./Payroll";
 import {
   Activity,
   MessageSquare,
   BriefcaseBusiness,
   Building2,
   Package,
-  Store,
-  PackageSearch,
-  ClipboardList,
   ChevronDown,
   CircleHelp,
   LayoutDashboard,
   Menu,
+  FileText,
   MoreHorizontal,
   Pencil,
   Plus,
@@ -50,6 +49,12 @@ const emptyEmployee = {
 };
 
 const permissionOptions = [
+  ["VIEW_ATTENDANCE", "View attendance"],
+  ["MANAGE_ATTENDANCE", "Manage attendance"],
+  ["VIEW_LEAVE", "View leave requests"],
+  ["MANAGE_LEAVE", "Manage leave requests"],
+  ["VIEW_PAYROLL", "View payroll"],
+  ["MANAGE_PAYROLL", "Manage payroll"],
   ["VIEW_DASHBOARD", "View dashboard"],
   ["MANAGE_PRODUCTS", "Manage products"],
   ["MANAGE_ORDERS", "Manage orders"],
@@ -264,43 +269,17 @@ function App() {
 >
   <Package size={18} /> Products
 </a>
-
 <a
-  className={`nav-item ${view === "storefront" ? "active" : ""}`}
-  href="#storefront"
+  className={`nav-item ${view === "attendance" ? "active" : ""}`}
+  href="#attendance"
   onClick={(e) => {
     e.preventDefault();
-    setView("storefront");
+    setView("attendance");
     setMobileNav(false);
   }}
 >
-  <Store size={18} /> Online Store
+  Attendance
 </a>
-
-<a
-  className={`nav-item ${view === "orders" ? "active" : ""}`}
-  href="#orders"
-  onClick={(e) => {
-    e.preventDefault();
-    setView("orders");
-    setMobileNav(false);
-  }}
->
-  <ClipboardList size={18} /> Orders
-</a>
-
-<a
-  className={`nav-item ${view === "tracking" ? "active" : ""}`}
-  href="#tracking"
-  onClick={(e) => {
-    e.preventDefault();
-    setView("tracking");
-    setMobileNav(false);
-  }}
->
-  <PackageSearch size={18} /> Track Order
-</a>
-
 <a
   className={`nav-item ${view === "reviews" ? "active" : ""}`}
   href="#reviews"
@@ -327,17 +306,61 @@ function App() {
 </a>
 
 <a
-  className={`nav-item ${view === "finance" ? "active" : ""}`}
-  href="#finance"
-  onClick={(event) => {
-    event.preventDefault();
-    setView("finance");
+  className={`nav-item ${view === "leave" ? "active" : ""}`}
+  href="#leave"
+  onClick={(e) => {
+    e.preventDefault();
+    setView("leave");
     setMobileNav(false);
   }}
 >
-  Financial dashboard
+  Leave Management
 </a>
 
+<a
+  className={`nav-item ${view === "payroll" ? "active" : ""}`}
+  href="#payroll"
+  onClick={(e) => {
+    e.preventDefault();
+    setView("payroll");
+    setMobileNav(false);
+  }}
+>
+  Payroll
+</a>
+
+
+<button
+  type="button"
+  className={`nav-item ${view === "finance" ? "active" : ""}`}
+  onClick={() => {
+    console.log("Financial Dashboard clicked");
+    setView("finance");
+    setMobileNav(false);
+  }}
+  style={{
+    width: "100%",
+    border: "none",
+    background: view === "finance" ? "#f0efff" : "transparent",
+    cursor: "pointer",
+    textAlign: "left",
+    font: "inherit"
+  }}
+>
+  Financial dashboard
+</button>
+
+<a
+  className={`nav-item ${view === "invoices" ? "active" : ""}`}
+  href="#invoices"
+  onClick={(e) => {
+    e.preventDefault();
+    setView("invoices");
+    setMobileNav(false);
+  }}
+>
+  <FileText size={18} /> Invoices
+</a>
 <a
   className={`nav-item ${view === "expenses" ? "active" : ""}`}
   href="#expenses"
@@ -387,7 +410,19 @@ function App() {
               <Menu size={20} />
             </button>
             <div className="breadcrumb">
-              Workspace <span>/</span> <strong>{{ customers: "Customer management", products: "Products", reviews: "Reviews", finance: "Financial dashboard", expenses: "Expense tracking" }[view] || "Employee management"}</strong>
+              Workspace <span>/</span>
+                               <strong>
+                                  {{
+                                    customers: "Customer management",
+                                    products: "Products",
+                                    reviews: "Reviews",
+                                    finance: "Financial dashboard",
+                                    expenses: "Expense tracking",
+                                    leave: "Leave Management",
+                                    payroll: "Payroll"
+                                  }[view] || "Employee management"}
+                                </strong>
+
             </div>
           </div>
           <div className="topbar-right">
@@ -397,23 +432,27 @@ function App() {
           </div>
         </header>
 
-{view === "finance" || view === "expenses" ? (
+{view === "invoices" ? (
+  <Invoices />
+) : view === "finance" || view === "expenses" ? (
   <Finance mode={view} />
 ) : view === "products" ? (
   <Products />
-) : view === "storefront" ? (
-  <Storefront />
-) : view === "orders" ? (
-  <Orders />
-) : view === "tracking" ? (
-  <Tracking />
 ) : view === "customers" ? (
   <Customers />
 ) : view === "reviews" ? (
   <Reviews />
+
 ) : view === "notifications" ? (
   <Notifications />
+) : view === "attendance" ? (
+  <Attendance />
+) : view === "leave" ? (
+  <LeaveManagement />
+) : view === "payroll" ? (
+  <Payroll />
 ) : (
+
   <div className="page">
           <div className="page-heading">
             <div>

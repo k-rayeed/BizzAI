@@ -1,0 +1,156 @@
+/* Employee self-service attendance card */
+.attendance-self-card {
+  margin-bottom: 18px;
+}
+
+.attendance-self-heading {
+  padding: 22px 24px 18px;
+  gap: 16px;
+}
+
+.attendance-status {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 30px;
+  padding: 6px 11px;
+  border-radius: 7px;
+  background: #f4f5f9;
+  color: #687184;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.attendance-status.is-complete {
+  background: #edfaf3;
+  color: #27865b;
+}
+
+.attendance-status.is-checked-in {
+  background: #f0edff;
+  color: #6654dc;
+}
+
+.attendance-status.is-pending {
+  background: #fff7e9;
+  color: #a56b16;
+}
+
+.attendance-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  padding: 0 24px 22px;
+}
+
+.attendance-metric {
+  min-width: 0;
+  min-height: 104px;
+  padding: 17px 19px;
+  border: 1px solid #eceaf8;
+  border-radius: 10px;
+  background: #fafaff;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.attendance-metric-label {
+  color: #7c8496;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+
+.attendance-metric-value {
+  display: block;
+  margin-top: 9px;
+  color: #20263a;
+  font-family: 'Manrope', sans-serif;
+  font-size: 23px;
+  font-weight: 800;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.attendance-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 10px;
+  padding: 15px 24px 20px;
+  border-top: 1px solid #eff0f4;
+}
+
+.attendance-actions .attendance-action,
+.attendance-actions .attendance-action:disabled {
+  min-width: 122px;
+  min-height: 42px;
+  padding: 11px 18px;
+  border: 0;
+  border-radius: 8px;
+  background: #6e5ce7;
+  color: #fff;
+  box-shadow: 0 4px 10px #6e5ce728;
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 1;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+
+.attendance-actions .attendance-action:hover:not(:disabled) {
+  background: #5d4bd4;
+  transform: translateY(-1px);
+}
+
+.attendance-actions .attendance-action:disabled {
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+.attendance-actions .attendance-action:focus-visible {
+  outline: 3px solid #6e5ce744;
+  outline-offset: 2px;
+}
+
+@media (max-width: 700px) {
+  .attendance-self-heading {
+    padding: 18px 14px 15px;
+  }
+
+  .attendance-metrics {
+    gap: 10px;
+    padding: 0 14px 16px;
+  }
+
+  .attendance-metric {
+    min-height: 90px;
+    padding: 14px;
+  }
+
+  .attendance-metric-value {
+    font-size: 20px;
+  }
+
+  .attendance-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 13px 14px 16px;
+  }
+
+  .attendance-actions .attendance-action,
+  .attendance-actions .attendance-action:disabled {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+@media (max-width: 380px) {
+  .attendance-metrics {
+    grid-template-columns: 1fr;
+  }
+}
