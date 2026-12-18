@@ -5,6 +5,7 @@ import Reviews from "./comms/Reviews.jsx";
 import Notifications from "./comms/Notifications.jsx";
 import Storefront from "./Online_Store/Storefront";
 import Orders from "./Online_Store/Orders";
+import Tracking from "./Online_Store/Tracking";
 import {
   Activity,
   MessageSquare,
@@ -12,6 +13,7 @@ import {
   Building2,
   Package,
   Store,
+  PackageSearch,
   ClipboardList,
   ChevronDown,
   CircleHelp,
@@ -288,6 +290,18 @@ function App() {
 </a>
 
 <a
+  className={`nav-item ${view === "tracking" ? "active" : ""}`}
+  href="#tracking"
+  onClick={(e) => {
+    e.preventDefault();
+    setView("tracking");
+    setMobileNav(false);
+  }}
+>
+  <PackageSearch size={18} /> Track Order
+</a>
+
+<a
   className={`nav-item ${view === "reviews" ? "active" : ""}`}
   href="#reviews"
   onClick={(e) => {
@@ -391,6 +405,8 @@ function App() {
   <Storefront />
 ) : view === "orders" ? (
   <Orders />
+) : view === "tracking" ? (
+  <Tracking />
 ) : view === "customers" ? (
   <Customers />
 ) : view === "reviews" ? (

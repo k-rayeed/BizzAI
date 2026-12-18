@@ -96,7 +96,7 @@ export default function Orders() {
               <div style={styles.orderHeader}>
                 <div>
                   <h3>
-                    Order #{order.id.slice(0, 8).toUpperCase()}
+                    Order ID: {order.id}
                   </h3>
                   <small>{formatDate(order.created_at)}</small>
                 </div>
@@ -138,15 +138,16 @@ export default function Orders() {
                 <label>Update status</label>
 
                 <select
-                  value={order.status}
-                  disabled={updatingId === order.id}
-                  onChange={(e) =>
-                    changeStatus(order.id, e.target.value)
-                  }
+                    value={order.status}
+                    disabled={updatingId === order.id}
+                    onChange={(e) => changeStatus(order.id, e.target.value)}
                 >
-                  <option value="new">New</option>
-                  <option value="processing">Processing</option>
-                  <option value="completed">Completed</option>
+                    <option value="new">New</option>
+                    <option value="confirmed">Confirmed</option>
+                    <option value="packed">Packed</option>
+                    <option value="shipped">Shipped</option>
+                    <option value="delivered">Delivered</option>
+                    <option value="cancelled">Cancelled</option>
                 </select>
 
                 {updatingId === order.id && (
