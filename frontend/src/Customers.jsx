@@ -15,6 +15,12 @@ export default function Customers() {
   const [form, setForm] = useState(emptyCustomer);
   const [formError, setFormError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [orders, setOrders] = useState([]);
+  const [historyFor, setHistoryFor] = useState(null);
+
+  const digits = (s) => (s || "").replace(/\D/g, "").slice(-10);
+  const ordersFor = (c) =>
+    c.phone ? orders.filter((o) => digits(o.customer_phone) === digits(c.phone)) : [];
 
   async function loadCustomers() {
     if (!supabase) {
@@ -35,6 +41,8 @@ export default function Customers() {
 
   useEffect(() => {
     loadCustomers();
+    supabase?.rpc("list_business_orders", { p_business_id: BUSINESS_ID })
+      .then(({ data }) => setOrders(data || []));
   }, []);
 
   useEffect(() => {
@@ -144,13 +152,14 @@ export default function Customers() {
                 <th>EMAIL</th>
                 <th>PHONE</th>
                 <th>INTERNAL NOTES</th>
+                <th>ORDERS</th>
                 <th></th>
               </tr>
             </thead>
             <tbody>
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan="5" className="table-message">
+                  <td colSpan="6" className="table-message">
                     {loading
                       ? "Loading customers..."
                       : customers.length
@@ -168,6 +177,11 @@ export default function Customers() {
                     <td>{c.phone}</td>
                     <td>{c.notes}</td>
                     <td>
+                      <button className="button button-plain" onClick={() => setHistoryFor(c)}>
+                        {ordersFor(c).length} orders
+                      </button>
+                    </td>
+                    <td>
                       <div className="row-actions">
                         <button className="icon-button" title="Edit customer" onClick={() => openEdit(c)}>
                           <Pencil size={16} />
@@ -184,6 +198,30 @@ export default function Customers() {
           </table>
         </div>
       </section>
+
+      {historyFor && (
+        <div className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && setHistoryFor(null)}>
+          <div className="employee-modal">
+            <div className="modal-heading">
+              <div>
+                <div className="eyebrow">PURCHASE HISTORY</div>
+                <h2>{historyFor.name}</h2>
+              </div>
+              <button type="button" className="icon-button" onClick={() => setHistoryFor(null)}>
+                <X size={19} />
+              </button>
+            </div>
+            {!historyFor.phone && <p className="subtle">Add a phone number to this customer so their orders can be matched.</p>}
+            {historyFor.phone && ordersFor(historyFor).length === 0 && <p className="subtle">No orders found for this phone number.</p>}
+            {ordersFor(historyFor).map((o) => (
+              <div key={o.id} style={{ borderBottom: "1px solid #eee", padding: "10px 0" }}>
+                <strong>{new Date(o.created_at).toLocaleDateString()}</strong> · {o.status} · ৳{o.total_amount}
+                <div className="subtle">{(o.items || []).map((i) => `${i.quantity} x ${i.product_name}`).join(", ")}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
 
       {modalOpen && (
         <div

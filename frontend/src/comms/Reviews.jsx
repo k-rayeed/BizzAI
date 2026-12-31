@@ -80,8 +80,13 @@ export default function Reviews() {
     setError("");
     setMessage("");
 
-    const { data: customers } = await supabase.rpc("list_customers", {
+        const { inserterror } = await supabase.rpc("submit_review", {
       p_business_id: BUSINESS_ID,
+      p_product: form.product,
+      p_email: form.customer_email,
+      p_phone: form.customer_phone,
+      p_rating: Number(form.rating),
+      p_comment: form.comment.trim(),
     });
     if (!customers?.some((c) => c.email === form.customer_email.trim().toLowerCase())) {
       setError("Only existing customers can review.");
@@ -189,6 +194,14 @@ export default function Reviews() {
             onChange={(e) =>
               setForm({ ...form, customer_email: e.target.value })
             }
+            style={fieldStyle}
+          />
+
+          <label>Phone number you ordered with</label>
+          <input
+            required
+            value={form.customer_phone}
+            onChange={(e) => setForm({ ...form, customer_phone: e.target.value })}
             style={fieldStyle}
           />
 
