@@ -4,6 +4,8 @@ import { useEffect, useMemo, useState } from "react";
 import Products from "./Online_Store/Products";
 import Reviews from "./comms/Reviews.jsx";
 import Notifications from "./comms/Notifications.jsx";
+import LiveChat from "./comms/LiveChat.jsx";
+import Assistant from "./comms/Assistant.jsx";
 import Attendance from "./Attendance";
 import LeaveManagement from "./LeaveManagement";
 import Payroll from "./Payroll";
@@ -306,6 +308,30 @@ function App() {
 </a>
 
 <a
+  className={`nav-item ${view === "chat" ? "active" : ""}`}
+  href="#chat"
+  onClick={(e) => {
+    e.preventDefault();
+    setView("chat");
+    setMobileNav(false);
+  }}
+>
+  <MessageSquare size={18} /> Live chat
+</a>
+
+<a
+  className={`nav-item ${view === "assistant" ? "active" : ""}`}
+  href="#assistant"
+  onClick={(e) => {
+    e.preventDefault();
+    setView("assistant");
+    setMobileNav(false);
+  }}
+>
+  <LayoutDashboard size={18} /> AI assistant
+</a>
+
+<a
   className={`nav-item ${view === "leave" ? "active" : ""}`}
   href="#leave"
   onClick={(e) => {
@@ -445,6 +471,10 @@ function App() {
 
 ) : view === "notifications" ? (
   <Notifications />
+) : view === "chat" ? (
+  <LiveChat />
+) : view === "assistant" ? (
+  <Assistant />
 ) : view === "attendance" ? (
   <Attendance />
 ) : view === "leave" ? (
