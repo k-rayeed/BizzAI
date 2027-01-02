@@ -2,6 +2,10 @@ import Finance from "./finance/Finance";
 import Invoices from "./Invoices.jsx";
 import { useEffect, useMemo, useState } from "react";
 import Products from "./Online_Store/Products";
+import Storefront from "./Online_Store/Storefront";
+import Orders from "./Online_Store/Orders";
+import Coupons from "./Online_Store/Coupons";
+import Tracking from "./Online_Store/Tracking";
 import Reviews from "./comms/Reviews.jsx";
 import Notifications from "./comms/Notifications.jsx";
 import LiveChat from "./comms/LiveChat.jsx";
@@ -12,9 +16,13 @@ import Payroll from "./Payroll";
 import {
   Activity,
   MessageSquare,
+  Store,
+  PackageSearch,
+  ClipboardList,
   BriefcaseBusiness,
   Building2,
   Package,
+  TicketPercent,
   ChevronDown,
   CircleHelp,
   LayoutDashboard,
@@ -272,6 +280,53 @@ function App() {
   <Package size={18} /> Products
 </a>
 <a
+  className={`nav-item ${view === "storefront" ? "active" : ""}`}
+  href="#storefront"
+  onClick={(e) => {
+    e.preventDefault();
+    setView("storefront");
+    setMobileNav(false);
+  }}
+>
+  <Store size={18} /> Storefront
+</a>
+
+<a
+  className={`nav-item ${view === "orders" ? "active" : ""}`}
+  href="#orders"
+  onClick={(e) => {
+    e.preventDefault();
+    setView("orders");
+    setMobileNav(false);
+  }}
+>
+  <ClipboardList size={18} /> Orders
+</a>
+
+<a
+  className={`nav-item ${view === "coupons" ? "active" : ""}`}
+  href="#coupons"
+  onClick={(e) => {
+    e.preventDefault();
+    setView("coupons");
+    setMobileNav(false);
+  }}
+>
+  <TicketPercent size={18} /> Coupons & Discounts
+</a>
+
+<a
+  className={`nav-item ${view === "tracking" ? "active" : ""}`}
+  href="#tracking"
+  onClick={(e) => {
+    e.preventDefault();
+    setView("tracking");
+    setMobileNav(false);
+  }}
+>
+  <PackageSearch size={18} /> Track Order
+</a>
+<a
   className={`nav-item ${view === "attendance" ? "active" : ""}`}
   href="#attendance"
   onClick={(e) => {
@@ -443,6 +498,7 @@ function App() {
                                     products: "Products",
                                     reviews: "Reviews",
                                     finance: "Financial dashboard",
+                                    coupons: "Coupons & Discounts",
                                     expenses: "Expense tracking",
                                     leave: "Leave Management",
                                     payroll: "Payroll"
@@ -464,6 +520,14 @@ function App() {
   <Finance mode={view} />
 ) : view === "products" ? (
   <Products />
+) : view === "storefront" ? (
+  <Storefront />
+) : view === "orders" ? (
+  <Orders />
+) : view === "coupons" ? (
+  <Coupons />
+) : view === "tracking" ? (
+  <Tracking />
 ) : view === "customers" ? (
   <Customers />
 ) : view === "reviews" ? (

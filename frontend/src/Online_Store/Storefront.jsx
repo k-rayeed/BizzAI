@@ -11,6 +11,9 @@ export default function Storefront() {
   const [showCart, setShowCart] = useState(false);
   const [showCheckout, setShowCheckout] = useState(false);
   const [placingOrder, setPlacingOrder] = useState(false);
+  const [couponCode, setCouponCode] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState(null);
+  const [couponMessage, setCouponMessage] = useState("");
   const [orderSuccess, setOrderSuccess] = useState("");
   const [checkoutForm, setCheckoutForm] = useState({
     customer_name: "",
@@ -79,6 +82,29 @@ export default function Storefront() {
         .filter((item) => item.quantity > 0)
     );
   }
+  async function applyCoupon() {
+    if (!couponCode.trim()) {
+      setCouponMessage("Enter coupon code");
+      return;
+    }
+
+    const { data, error } = await supabase.rpc("validate_coupon", {
+      p_business_id: BUSINESS_ID,
+      p_code: couponCode.trim(),
+      p_subtotal: cartTotal,
+    });
+
+    if (error) {
+      setAppliedCoupon(null);
+      setCouponMessage(error.message);
+      return;
+    }
+
+    setAppliedCoupon(data);
+    setCouponMessage(
+      `Coupon applied! You save Taka${Number(data.discount_amount).toFixed(2)}`
+    );
+  }
 
   async function placeOrder(event) {
     event.preventDefault();
@@ -100,6 +126,7 @@ export default function Storefront() {
         product_id: item.id,
         quantity: item.quantity,
       })),
+      p_coupon_code: appliedCoupon?.code || null,
     });
 
     setPlacingOrder(false);
@@ -114,6 +141,9 @@ export default function Storefront() {
     );
 
     setCart([]);
+    setCouponCode("");
+    setAppliedCoupon(null);
+    setCouponMessage("");
     setShowCheckout(false);
     setShowCart(false);
     await loadProducts();
@@ -397,13 +427,53 @@ export default function Storefront() {
                 />
               </label>
 
+              <div style={{ margin: "20px 0" }}>
+                <label style={styles.formLabel}>
+                  Coupon Code
+                  <input
+                    style={styles.formInput}
+                    type="text"
+                    value={couponCode}
+                    onChange={(e) => {
+                      setCouponCode(e.target.value);
+                      setAppliedCoupon(null);
+                      setCouponMessage("");
+                    }}
+                    placeholder="Enter coupon code"
+                  />
+                </label>
+
+                <button
+                  type="button"
+                  onClick={applyCoupon}
+                  style={styles.addButton}
+                >
+                  Apply Coupon
+                </button>
+
+                {couponMessage && <p>{couponMessage}</p>}
+              </div>
+
               <div style={styles.paymentBox}>
                 <h3>Payment Method</h3>
                 <p>Cash on Delivery (COD)</p>
                 <small>Pay when your order arrives.</small>
               </div>
 
-              <h3>Order Total: ৳{cartTotal.toFixed(2)}</h3>
+              <div style={{ margin: "20px 0" }}>
+                <p>Subtotal: ৳{cartTotal.toFixed(2)}</p>
+
+                {appliedCoupon && (
+                  <p style={{ color: "#16a34a" }}>
+                    Discount: -৳{Number(appliedCoupon.discount_amount).toFixed(2)}
+                  </p>
+                )}
+
+                <h3>
+                  Total: ৳
+                  {(cartTotal - Number(appliedCoupon?.discount_amount || 0)).toFixed(2)}
+                </h3>
+              </div>
 
               <button
                 type="submit"
