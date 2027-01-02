@@ -10,6 +10,8 @@ import Reviews from "./comms/Reviews.jsx";
 import Notifications from "./comms/Notifications.jsx";
 import LiveChat from "./comms/LiveChat.jsx";
 import Assistant from "./comms/Assistant.jsx";
+import PublicWebsite from "./Online_Store/PublicWebsite";
+import WebBuilder from "./Online_Store/WebBuilder";
 import Attendance from "./Attendance";
 import LeaveManagement from "./LeaveManagement";
 import Payroll from "./Payroll";
@@ -94,6 +96,8 @@ function getInitials(name = "") {
 }
 
 function App() {
+  const publicSiteSlug = new URLSearchParams(window.location.search).get("site");
+
   const [employees, setEmployees] = useState([]);
   const [loading, setLoading] = useState(true);
   const [pageError, setPageError] = useState(configError);
@@ -212,6 +216,10 @@ function App() {
     return () => clearTimeout(timer);
   }, [notice]);
 
+  if (publicSiteSlug) {
+    return <PublicWebsite slug={publicSiteSlug} />;
+  }
+
   return (
     <div className="app-shell">
       <aside className={`sidebar ${mobileNav ? "sidebar-open" : ""}`}>
@@ -313,6 +321,18 @@ function App() {
   }}
 >
   <TicketPercent size={18} /> Coupons & Discounts
+</a>
+
+<a
+  className={`nav-item ${view === "webbuilder" ? "active" : ""}`}
+  href="#webbuilder"
+  onClick={(e) => {
+    e.preventDefault();
+    setView("webbuilder");
+    setMobileNav(false);
+  }}
+>
+  <LayoutDashboard size={18} /> Website Builder
 </a>
 
 <a
@@ -526,6 +546,8 @@ function App() {
   <Orders />
 ) : view === "coupons" ? (
   <Coupons />
+) : view === "webbuilder" ? (
+  <WebBuilder />
 ) : view === "tracking" ? (
   <Tracking />
 ) : view === "customers" ? (
